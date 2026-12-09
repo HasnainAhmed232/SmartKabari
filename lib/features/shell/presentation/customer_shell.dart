@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../../core/widgets/widgets.dart';
 
@@ -16,11 +15,11 @@ class CustomerShell extends StatelessWidget {
           child: LedgerTabBar(
             index: navigationShell.currentIndex,
             items: const [
-              LedgerTabItem(label: 'Home', icon: PhosphorIconsRegular.house),
-              LedgerTabItem(label: 'Rates', icon: PhosphorIconsRegular.tag),
+              LedgerTabItem(label: 'Home', icon: Icons.home_outlined),
+              LedgerTabItem(label: 'Rates', icon: Icons.sell_outlined),
               LedgerTabItem(
-                  label: 'Pickups', icon: PhosphorIconsRegular.receipt),
-              LedgerTabItem(label: 'Profile', icon: PhosphorIconsRegular.user),
+                  label: 'Pickups', icon: Icons.receipt_long_outlined),
+              LedgerTabItem(label: 'Profile', icon: Icons.person_outline),
             ],
             onTap: (index) => navigationShell.goBranch(
               index,

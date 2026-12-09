@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart' hide Material;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -66,6 +64,7 @@ class CustomerHomeScreen extends ConsumerWidget {
                   SizedBox(
                     height: 320,
                     child: EmptyState(
+                      icon: Icons.receipt_long_outlined,
                       title: 'Please sign in',
                       message: 'Your pickup ledger appears after signing in.',
                     ),
@@ -136,7 +135,7 @@ class _PriceStrip extends StatelessWidget {
           ),
           child: Row(
             children: [
-              const Icon(Icons.info_outline),
+              const Icon(Icons.info_outline, size: 20),
               const SizedBox(width: 8),
               const Expanded(child: Text("We couldn't load today's rates.")),
               TextButton(
@@ -147,10 +146,12 @@ class _PriceStrip extends StatelessWidget {
           ),
         ),
         data: (items) {
-          final shown = items.take(math.min(4, items.length)).toList();
+          final shown = items.take(4).toList();
           if (shown.isEmpty) {
             return const InfoNote(
-                text: 'No reference prices are available yet.');
+              text: 'No reference prices are available yet.',
+              icon: Icons.sell_outlined,
+            );
           }
           return SizedBox(
             height: 84,

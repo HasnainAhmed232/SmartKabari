@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:smartkabari/core/di/providers.dart';
 import 'package:smartkabari/core/error/app_failure.dart';
 import 'package:smartkabari/core/router/routes.dart';
+import 'package:smartkabari/core/widgets/widgets.dart';
 import 'package:smartkabari/domain/enums.dart';
 import 'package:smartkabari/domain/models/booking.dart';
 import 'package:smartkabari/domain/models/booking_item.dart';
@@ -192,6 +193,6 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
 
-    expect(find.byType(CircularProgressIndicator), findsWidgets);
+    expect(find.byType(LoadingBlock), findsOneWidget);
   });
 }

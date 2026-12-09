@@ -8,6 +8,7 @@ class PlaceholderScreen extends StatelessWidget {
   Widget build(BuildContext context) => PaperScaffold(
       child: Center(
           child: EmptyState(
+              icon: Icons.widgets_outlined,
               title: title,
               message: 'This workspace is ready for its owner to implement.')));
 }
