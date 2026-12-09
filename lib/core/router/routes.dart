@@ -1,3 +1,6 @@
+import '../../domain/enums.dart';
+import '../../domain/models/profile.dart';
+
 abstract final class AppRoutes {
   static const login = '/login',
       signup = '/signup',
@@ -19,4 +22,14 @@ abstract final class AppRoutes {
   static String receipt(String id) => '${pickupDetail(id)}/receipt';
   static String collectorJobDetail(String id) => '$collectorJobs/$id';
   static String collectorWeigh(String id) => '$collectorActive/$id';
+}
+
+extension ProfileHomeRoute on Profile {
+  String get homeRoute => switch (accountStatus) {
+        AccountStatus.pending => AppRoutes.pending,
+        AccountStatus.suspended => AppRoutes.suspended,
+        AccountStatus.active => role == UserRole.collector
+            ? AppRoutes.collectorJobs
+            : AppRoutes.customerHome,
+      };
 }

@@ -128,7 +128,10 @@ class AppTextField extends StatelessWidget {
       this.maxLines = 1,
       this.onChanged,
       this.enabled = true,
-      this.obscureText = false});
+      this.obscureText = false,
+      this.textInputAction,
+      this.autofillHints,
+      this.suffix});
   final String label;
   final TextEditingController? controller;
   final String? helper, error;
@@ -137,6 +140,9 @@ class AppTextField extends StatelessWidget {
   final int maxLines;
   final ValueChanged<String>? onChanged;
   final bool enabled, obscureText;
+  final TextInputAction? textInputAction;
+  final Iterable<String>? autofillHints;
+  final Widget? suffix;
   @override
   Widget build(BuildContext c) => TextField(
       controller: controller,
@@ -146,8 +152,13 @@ class AppTextField extends StatelessWidget {
       keyboardType: keyboardType,
       maxLength: maxLength,
       maxLines: maxLines,
+      textInputAction: textInputAction,
+      autofillHints: autofillHints,
       decoration: InputDecoration(
-          labelText: label, helperText: helper, errorText: error));
+          labelText: label,
+          helperText: helper,
+          errorText: error,
+          suffixIcon: suffix));
 }
 
 class KgField extends StatelessWidget {
@@ -245,7 +256,7 @@ class BookingTimeline extends StatelessWidget {
 class EmptyState extends StatelessWidget {
   const EmptyState(
       {super.key,
-    this.icon = Icons.inbox_outlined,
+      this.icon = Icons.inbox_outlined,
       required this.title,
       required this.message,
       this.actionLabel,
