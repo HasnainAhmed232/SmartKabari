@@ -24,22 +24,25 @@ class AuthController extends AsyncNotifier<Profile?> {
     return ref.watch(profileRepositoryProvider).fetchMyProfile();
   }
 
-  Future<void> signIn(String email, String password) async {
+  Future<AppFailure?> signIn(String email, String password) async {
     state = const AsyncLoading();
-    state = await AsyncValue.guard(() async {
-      try {
-        await ref
-            .read(supabaseClientProvider)
-            .auth
-            .signInWithPassword(email: email.trim(), password: password);
-      } catch (error) {
-        throw mapAuthError(error);
-      }
-      return ref.read(profileRepositoryProvider).fetchMyProfile();
-    });
+    try {
+      await ref
+          .read(supabaseClientProvider)
+          .auth
+          .signInWithPassword(email: email.trim(), password: password);
+      final profile =
+          await ref.read(profileRepositoryProvider).fetchMyProfile();
+      state = AsyncData(profile);
+      return null;
+    } catch (error) {
+      // A failed attempt must not replace the router with the startup error.
+      state = const AsyncData(null);
+      return mapAuthError(error);
+    }
   }
 
-  Future<void> signUp({
+  Future<AppFailure?> signUp({
     required String fullName,
     required String phone,
     required String email,
@@ -49,23 +52,19 @@ class AuthController extends AsyncNotifier<Profile?> {
     String? area,
   }) async {
     state = const AsyncLoading();
-    state = await AsyncValue.guard(() async {
-      final AuthResponse response;
-      try {
-        response = await ref.read(supabaseClientProvider).auth.signUp(
-          email: email.trim(),
-          password: password,
-          data: {
-            'full_name': fullName.trim(),
-            'phone': phone.trim(),
-            'city': city,
-            'area': area,
-            'role': role == UserRole.collector ? 'collector' : 'customer',
-          },
-        );
-      } catch (error) {
-        throw mapAuthError(error);
-      }
+    try {
+      final AuthResponse response =
+          await ref.read(supabaseClientProvider).auth.signUp(
+        email: email.trim(),
+        password: password,
+        data: {
+          'full_name': fullName.trim(),
+          'phone': phone.trim(),
+          'city': city,
+          'area': area,
+          'role': role == UserRole.collector ? 'collector' : 'customer',
+        },
+      );
       if (response.session == null) {
         throw const AppFailure(
           code: 'EMAIL_CONFIRMATION_REQUIRED',
@@ -73,8 +72,14 @@ class AuthController extends AsyncNotifier<Profile?> {
           isRetryable: false,
         );
       }
-      return ref.read(profileRepositoryProvider).fetchMyProfile();
-    });
+      final profile =
+          await ref.read(profileRepositoryProvider).fetchMyProfile();
+      state = AsyncData(profile);
+      return null;
+    } catch (error) {
+      state = const AsyncData(null);
+      return mapAuthError(error);
+    }
   }
 
   Future<void> signOut() async {

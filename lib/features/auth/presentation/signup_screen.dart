@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/di/providers.dart';
-import '../../../core/error/app_failure.dart';
 import '../../../core/router/routes.dart';
 import '../../../core/validators/validators.dart';
 import '../../../core/widgets/widgets.dart';
@@ -63,7 +62,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
       return;
     }
 
-    await ref.read(authControllerProvider.notifier).signUp(
+    final failure = await ref.read(authControllerProvider.notifier).signUp(
           fullName: name,
           phone: phone,
           email: _email.text,
@@ -71,14 +70,8 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
           role: _role,
         );
 
-    final result = ref.read(authControllerProvider);
-    if (result.hasError && mounted) {
-      final error = result.error;
-      setState(() {
-        _formError = error is AppFailure
-            ? error.message
-            : 'We could not create your account. Please try again.';
-      });
+    if (failure != null && mounted) {
+      setState(() => _formError = failure.message);
     }
   }
 
