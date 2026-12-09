@@ -1,0 +1,62 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:smartkabari/core/error/app_failure.dart';
+import 'package:smartkabari/features/auth/application/auth_controller.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+void main() {
+  group('mapAuthError', () {
+    test('passes an AppFailure through untouched', () {
+      const failure = AppFailure(
+        code: 'EMAIL_CONFIRMATION_REQUIRED',
+        message: 'Confirm your email, then sign in.',
+        isRetryable: false,
+      );
+      expect(mapAuthError(failure), same(failure));
+    });
+
+    test('maps the common Supabase auth codes', () {
+      expect(
+        mapAuthError(const AuthException('x', code: 'invalid_credentials'))
+            .message,
+        'Email or password is incorrect.',
+      );
+      expect(
+        mapAuthError(const AuthException('x', code: 'user_already_exists'))
+            .message,
+        'An account with this email already exists.',
+      );
+      expect(
+        mapAuthError(const AuthException('x', code: 'weak_password')).message,
+        'Choose a stronger password (at least 8 characters).',
+      );
+      expect(
+        mapAuthError(const AuthException('x', code: 'email_not_confirmed'))
+            .message,
+        'Confirm your email, then sign in.',
+      );
+      expect(
+        mapAuthError(const AuthException('raw server text')).message,
+        'We could not sign you in. Please try again.',
+      );
+    });
+
+    test('never shows a raw network exception', () {
+      final network = mapAuthError(const SocketException('offline'));
+      expect(network.code, 'NETWORK');
+      expect(network.isRetryable, isTrue);
+
+      final timeout = mapAuthError(TimeoutException('slow'));
+      expect(timeout.code, 'NETWORK');
+    });
+
+    test('falls back to a safe unknown failure', () {
+      final failure = mapAuthError(StateError('boom'));
+      expect(failure.code, 'UNKNOWN');
+      expect(failure.message, 'Something went wrong. Please retry.');
+      expect(failure.isRetryable, isTrue);
+    });
+  });
+}

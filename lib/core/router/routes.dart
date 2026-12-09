@@ -33,3 +33,37 @@ extension ProfileHomeRoute on Profile {
             : AppRoutes.customerHome,
       };
 }
+
+/// Pure routing gate so the redirect matrix is unit-testable.
+///
+/// Returns the location to redirect to, or `null` to stay on [path].
+String? routeRedirect({
+  required bool isLoading,
+  required Profile? profile,
+  required String path,
+}) {
+  final onAuthPage = path == AppRoutes.login || path == AppRoutes.signup;
+
+  if (isLoading) return null;
+  if (profile == null) return onAuthPage ? null : AppRoutes.login;
+  if (onAuthPage) return profile.homeRoute;
+  if (profile.accountStatus == AccountStatus.pending) {
+    return path == AppRoutes.pending ? null : AppRoutes.pending;
+  }
+  if (profile.accountStatus == AccountStatus.suspended) {
+    return path == AppRoutes.suspended ? null : AppRoutes.suspended;
+  }
+  if (path == AppRoutes.pending || path == AppRoutes.suspended) {
+    return profile.homeRoute;
+  }
+
+  final wantsCollector = path.startsWith('/collector');
+  final wantsCustomer = path.startsWith('/customer');
+  if (profile.role == UserRole.customer && wantsCollector) {
+    return AppRoutes.customerHome;
+  }
+  if (profile.role == UserRole.collector && wantsCustomer) {
+    return AppRoutes.collectorJobs;
+  }
+  return null;
+}

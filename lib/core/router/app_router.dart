@@ -2,7 +2,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../domain/enums.dart';
 import '../../features/auth/presentation/login_screen.dart';
 import '../../features/auth/presentation/pending_approval_screen.dart';
 import '../../features/auth/presentation/signup_screen.dart';
@@ -40,32 +39,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     refreshListenable: refresh,
     redirect: (context, state) {
       final auth = ref.read(authControllerProvider);
-      final path = state.matchedLocation;
-      final onAuthPage = path == AppRoutes.login || path == AppRoutes.signup;
-
-      if (auth.isLoading) return null;
-      final profile = auth.valueOrNull;
-      if (profile == null) return onAuthPage ? null : AppRoutes.login;
-      if (onAuthPage) return profile.homeRoute;
-      if (profile.accountStatus == AccountStatus.pending) {
-        return path == AppRoutes.pending ? null : AppRoutes.pending;
-      }
-      if (profile.accountStatus == AccountStatus.suspended) {
-        return path == AppRoutes.suspended ? null : AppRoutes.suspended;
-      }
-      if (path == AppRoutes.pending || path == AppRoutes.suspended) {
-        return profile.homeRoute;
-      }
-
-      final wantsCollector = path.startsWith('/collector');
-      final wantsCustomer = path.startsWith('/customer');
-      if (profile.role == UserRole.customer && wantsCollector) {
-        return AppRoutes.customerHome;
-      }
-      if (profile.role == UserRole.collector && wantsCustomer) {
-        return AppRoutes.collectorJobs;
-      }
-      return null;
+      return routeRedirect(
+        isLoading: auth.isLoading,
+        profile: auth.valueOrNull,
+        path: state.matchedLocation,
+      );
     },
     errorBuilder: (context, state) => PaperScaffold(
       child: ErrorState(

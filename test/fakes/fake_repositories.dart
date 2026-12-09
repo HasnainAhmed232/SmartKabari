@@ -79,9 +79,11 @@ class FakeCustomerBookingRepository implements CustomerBookingRepository {
   }
 
   @override
-  Stream<Booking> watchBooking(String id) {
+  Stream<Booking> watchBooking(String id) async* {
     calls.add('watchBooking:$id');
-    return (_streams[id] ??= StreamController<Booking>.broadcast()).stream;
+    final existing = bookings.where((e) => e.id == id).firstOrNull;
+    if (existing != null) yield existing;
+    yield* (_streams[id] ??= StreamController<Booking>.broadcast()).stream;
   }
 
   @override
