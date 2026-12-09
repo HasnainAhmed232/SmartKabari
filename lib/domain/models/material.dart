@@ -12,11 +12,12 @@ class Material {
   final int pricePerKgPaisa;
   final DateTime updatedAt;
   factory Material.fromMap(Map<String, dynamic> m) => Material(
-      id: m['id'] as String,
+      id: (m['material_id'] ?? m['id']) as String,
       slug: m['slug'] as String,
       name: m['name'] as String,
       category: m['category'] as String,
       description: m['description'] as String?,
       pricePerKgPaisa: (m['price_per_kg_paisa'] as num).toInt(),
-      updatedAt: DateTime.parse(m['effective_from'] as String));
+      updatedAt: DateTime.parse(
+          (m['price_updated_at'] ?? m['effective_from']) as String));
 }

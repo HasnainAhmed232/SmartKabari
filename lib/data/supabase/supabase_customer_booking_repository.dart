@@ -11,7 +11,12 @@ class SupabaseCustomerBookingRepository implements CustomerBookingRepository {
   SupabaseCustomerBookingRepository(this._client);
   final SupabaseClient _client;
   static const _select =
-      '*, booking_items(*, material:materials(name)), collector:profiles!bookings_collector_id_fkey(full_name,phone), customer:profiles!bookings_customer_id_fkey(full_name,phone)';
+      '*, booking_items(*, material:materials(name,category)), '
+      'collector:profiles!bookings_collector_id_fkey(full_name,phone), '
+      'customer:profiles!bookings_customer_id_fkey(full_name,phone)';
+
+  String get _uid => _client.auth.currentUser!.id;
+
   @override
   Future<String> createBooking(CreateBookingInput input) async {
     try {
@@ -48,6 +53,7 @@ class SupabaseCustomerBookingRepository implements CustomerBookingRepository {
       return asMaps(await _client
               .from('bookings')
               .select(_select)
+              .eq('customer_id', _uid)
               .order('created_at', ascending: false))
           .map(Booking.fromMap)
           .toList();
@@ -62,6 +68,7 @@ class SupabaseCustomerBookingRepository implements CustomerBookingRepository {
       .stream(primaryKey: ['id'])
       .eq('id', id)
       .asyncMap((_) => fetchBooking(id));
+
   @override
   Future<void> cancelBooking(String id) async {
     try {
@@ -85,7 +92,8 @@ class SupabaseCustomerBookingRepository implements CustomerBookingRepository {
     try {
       return Receipt.fromMap(asMap(await _client
           .from('transactions')
-          .select()
+          .select(
+              'id, booking_id, amount_paisa, method, receipt_no, paid_at, booking:bookings(slip_no)')
           .eq('booking_id', id)
           .single()));
     } catch (e) {

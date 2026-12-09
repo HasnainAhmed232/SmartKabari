@@ -10,7 +10,9 @@ class SupabaseCollectorRepository implements CollectorRepository {
   SupabaseCollectorRepository(this._client);
   final SupabaseClient _client;
   static const _select =
-      '*, booking_items(*, material:materials(name)), customer:profiles!bookings_customer_id_fkey(full_name,phone), collector:profiles!bookings_collector_id_fkey(full_name,phone)';
+      '*, booking_items(*, material:materials(name,category)), '
+      'customer:profiles!bookings_customer_id_fkey(full_name,phone), '
+      'collector:profiles!bookings_collector_id_fkey(full_name,phone)';
   @override
   Future<void> acceptBooking(String id) => _rpc('accept_booking', id);
   @override
@@ -50,6 +52,7 @@ class SupabaseCollectorRepository implements CollectorRepository {
       return asMaps(await _client
               .from('bookings')
               .select(_select)
+              .eq('collector_id', _client.auth.currentUser!.id)
               .order('created_at', ascending: false))
           .map(Booking.fromMap)
           .toList();
@@ -79,6 +82,7 @@ class SupabaseCollectorRepository implements CollectorRepository {
       final rows = asMaps(await _client
           .from('transactions')
           .select('amount_paisa,paid_at,booking:bookings(slip_no)')
+          .eq('collector_id', _client.auth.currentUser!.id)
           .order('paid_at', ascending: false));
       final entries = rows
           .map((r) => EarningsEntry(

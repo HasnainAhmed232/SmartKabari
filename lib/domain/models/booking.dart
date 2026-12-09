@@ -13,7 +13,16 @@ class Booking {
       required this.slot,
       required this.estimatedTotalPaisa,
       required this.items,
+      this.customerId,
+      this.collectorId,
+      this.notes,
       this.finalTotalPaisa,
+      this.acceptedAt,
+      this.startedAt,
+      this.weighedAt,
+      this.completedAt,
+      this.cancelledAt,
+      this.createdAt,
       this.collectorName,
       this.collectorPhone,
       this.customerName,
@@ -24,6 +33,13 @@ class Booking {
   final int estimatedTotalPaisa;
   final int? finalTotalPaisa;
   final List<BookingItem> items;
+  final String? customerId, collectorId, notes;
+  final DateTime? acceptedAt,
+      startedAt,
+      weighedAt,
+      completedAt,
+      cancelledAt,
+      createdAt;
   final String? collectorName, collectorPhone, customerName, customerPhone;
   bool get isActive => !status.isTerminal;
   bool get isTerminal => status.isTerminal;
@@ -35,6 +51,11 @@ class Booking {
   factory Booking.fromMap(Map<String, dynamic> m) {
     final c = m['collector'] as Map<String, dynamic>?;
     final u = m['customer'] as Map<String, dynamic>?;
+    DateTime? timestamp(String key) {
+      final value = m[key];
+      return value == null ? null : DateTime.parse(value as String);
+    }
+
     return Booking(
         id: m['id'] as String,
         slipNo: m['slip_no'] as String,
@@ -45,7 +66,16 @@ class Booking {
         pickupDate: DateTime.parse(m['pickup_date'] as String),
         slot: m['slot'] as String,
         estimatedTotalPaisa: (m['estimated_total_paisa'] as num).toInt(),
+        customerId: m['customer_id'] as String?,
+        collectorId: m['collector_id'] as String?,
+        notes: m['notes'] as String?,
         finalTotalPaisa: (m['final_total_paisa'] as num?)?.toInt(),
+        acceptedAt: timestamp('accepted_at'),
+        startedAt: timestamp('started_at'),
+        weighedAt: timestamp('weighed_at'),
+        completedAt: timestamp('completed_at'),
+        cancelledAt: timestamp('cancelled_at'),
+        createdAt: timestamp('created_at'),
         items: ((m['booking_items'] as List? ?? const [])
                 .cast<Map<String, dynamic>>())
             .map(BookingItem.fromMap)

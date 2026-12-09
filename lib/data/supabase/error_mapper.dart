@@ -28,14 +28,27 @@ AppFailure mapError(Object error) {
 }
 
 String _message(String code) => switch (code) {
-      'BOOKING_ALREADY_TAKEN' => 'Another kabariwala took this one.',
-      'COLLECTOR_NOT_ACTIVE' => 'Your account is not active yet.',
+      'BOOKING_ALREADY_TAKEN' =>
+        'Another kabariwala accepted this pickup first.',
+      'INVALID_STATE' =>
+        'This pickup has already moved on. Refresh to see the latest status.',
+      'NOT_PARTICIPANT' => "You don't have access to this pickup.",
+      'COLLECTOR_NOT_ACTIVE' =>
+        'Your collector account is still pending approval.',
       'PRICE_MISSING' =>
-        'A reference price is unavailable. Please try again later.',
-      'INVALID_STATE' => 'This pickup already moved on.',
-      'INVALID_QUANTITY' => 'Check the entered quantities and try again.',
-      'PHONE_INVALID' => 'Enter a valid Pakistani mobile number.',
+        'A reference price is missing for one material. Try again later.',
+      'INVALID_QUANTITY' =>
+        'Check the weights. Each material needs a valid amount.',
+      'INVALID_SLOT' ||
+      'INVALID_DATE' =>
+        'Choose a pickup date within the next 14 days.',
+      'PHONE_INVALID' =>
+        'Enter a valid Pakistani mobile number (03XX XXXXXXX).',
+      '23505' => 'That material is already in this pickup.',
+      'PGRST301' || 'JWT' => 'Your session expired. Please sign in again.',
       '401' || 'AUTH' => 'Email or password is incorrect.',
-      'NETWORK' || 'TIMEOUT' => 'Check your connection and try again.',
+      'NETWORK' ||
+      'TIMEOUT' =>
+        "Can't reach SmartKabari. Check your internet and retry.",
       _ => 'Something went wrong.'
     };
