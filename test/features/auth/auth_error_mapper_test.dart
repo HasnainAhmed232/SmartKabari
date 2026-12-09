@@ -3,7 +3,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartkabari/core/error/app_failure.dart';
-import 'package:smartkabari/features/auth/application/auth_controller.dart';
+import 'package:smartkabari/data/supabase/error_mapper.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 void main() {

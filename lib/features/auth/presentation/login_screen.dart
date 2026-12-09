@@ -4,6 +4,9 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/di/providers.dart';
 import '../../../core/router/routes.dart';
+import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_tokens.dart';
+import '../../../core/theme/app_typography.dart';
 import '../../../core/validators/validators.dart';
 import '../../../core/widgets/widgets.dart';
 
@@ -52,17 +55,19 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     final loading = ref.watch(authControllerProvider).isLoading;
+    final colors =
+        Theme.of(context).extension<KraftColors>() ?? KraftColors.light;
 
     return PaperScaffold(
       child: ListView(
         padding: const EdgeInsets.symmetric(vertical: 48),
         children: [
-          const Text('SmartKabari',
-              style: TextStyle(fontSize: 34, fontWeight: FontWeight.w700)),
-          const SizedBox(height: 8),
+          Text('SmartKabari',
+              style: AppTypography.display.copyWith(color: colors.ink)),
+          const SizedBox(height: AppTokens.space8),
           Text('Scrap pickup, weighed honestly.',
-              style: Theme.of(context).textTheme.bodyMedium),
-          const SizedBox(height: 32),
+              style: AppTypography.body.copyWith(color: colors.inkSoft)),
+          const SizedBox(height: AppTokens.space32),
           AppTextField(
             label: 'Email',
             controller: _email,
@@ -86,9 +91,19 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             ),
           ),
           if (_formError != null) ...[
-            const SizedBox(height: 12),
-            Text(_formError!,
-                style: TextStyle(color: Theme.of(context).colorScheme.error)),
+            const SizedBox(height: AppTokens.space12),
+            Container(
+              padding: const EdgeInsets.all(AppTokens.space12),
+              decoration: BoxDecoration(
+                color: colors.rustSoft,
+                border: Border(left: BorderSide(color: colors.rust, width: 2)),
+                borderRadius: BorderRadius.circular(AppTokens.radiusSm),
+              ),
+              child: Text(
+                _formError!,
+                style: AppTypography.body.copyWith(color: colors.rust),
+              ),
+            ),
           ],
           const SizedBox(height: 24),
           PrimaryButton(

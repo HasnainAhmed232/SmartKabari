@@ -4,6 +4,9 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/di/providers.dart';
 import '../../../core/router/routes.dart';
+import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_tokens.dart';
+import '../../../core/theme/app_typography.dart';
 import '../../../core/validators/validators.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../../domain/enums.dart';
@@ -13,6 +16,58 @@ class SignUpScreen extends ConsumerStatefulWidget {
 
   @override
   ConsumerState<SignUpScreen> createState() => _SignUpScreenState();
+}
+
+class _RoleOption extends StatelessWidget {
+  const _RoleOption({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors =
+        Theme.of(context).extension<KraftColors>() ?? KraftColors.light;
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: label,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(AppTokens.radiusSm),
+          child: AnimatedContainer(
+            duration: AppTokens.durationFast,
+            curve: AppTokens.curveEnter,
+            height: 48,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: selected ? colors.moss : colors.paperRaised,
+              borderRadius: BorderRadius.circular(AppTokens.radiusSm),
+              border: Border.all(
+                color: selected ? colors.moss : colors.ruleStrong,
+                width: 1.5,
+              ),
+            ),
+            child: Text(
+              label,
+              style: AppTypography.label.copyWith(
+                color: selected
+                    ? (colors.isDark ? colors.paper : colors.paperRaised)
+                    : colors.ink,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class _SignUpScreenState extends ConsumerState<SignUpScreen> {
@@ -78,13 +133,15 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
   @override
   Widget build(BuildContext context) {
     final loading = ref.watch(authControllerProvider).isLoading;
+    final colors =
+        Theme.of(context).extension<KraftColors>() ?? KraftColors.light;
 
     return PaperScaffold(
       child: ListView(
         padding: const EdgeInsets.symmetric(vertical: 32),
         children: [
-          const Text('Create an account',
-              style: TextStyle(fontSize: 28, fontWeight: FontWeight.w700)),
+          Text('Create an account',
+              style: AppTypography.h1.copyWith(color: colors.ink)),
           const SizedBox(height: 24),
           AppTextField(
             label: 'Full name',
@@ -130,19 +187,23 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
             ),
           ),
           const SizedBox(height: 16),
-          Text('I am a', style: Theme.of(context).textTheme.labelLarge),
+          Text('I am a',
+              style: AppTypography.label.copyWith(color: colors.inkSoft)),
           const SizedBox(height: 8),
-          Wrap(
-            spacing: 8,
+          Row(
             children: [
-              for (final role in UserRole.values)
-                ChoiceChip(
-                  label: Text(
-                      role == UserRole.customer ? 'Customer' : 'Kabariwala'),
-                  selected: _role == role,
-                  onSelected:
-                      loading ? null : (_) => setState(() => _role = role),
+              for (final role in UserRole.values) ...[
+                if (role != UserRole.values.first)
+                  const SizedBox(width: AppTokens.space8),
+                Expanded(
+                  child: _RoleOption(
+                    label:
+                        role == UserRole.customer ? 'CUSTOMER' : 'KABARIWALA',
+                    selected: _role == role,
+                    onTap: loading ? null : () => setState(() => _role = role),
+                  ),
                 ),
+              ],
             ],
           ),
           if (_role == UserRole.collector) ...[
@@ -153,9 +214,19 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
             ),
           ],
           if (_formError != null) ...[
-            const SizedBox(height: 12),
-            Text(_formError!,
-                style: TextStyle(color: Theme.of(context).colorScheme.error)),
+            const SizedBox(height: AppTokens.space12),
+            Container(
+              padding: const EdgeInsets.all(AppTokens.space12),
+              decoration: BoxDecoration(
+                color: colors.rustSoft,
+                border: Border(left: BorderSide(color: colors.rust, width: 2)),
+                borderRadius: BorderRadius.circular(AppTokens.radiusSm),
+              ),
+              child: Text(
+                _formError!,
+                style: AppTypography.body.copyWith(color: colors.rust),
+              ),
+            ),
           ],
           const SizedBox(height: 24),
           PrimaryButton(

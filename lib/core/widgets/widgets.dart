@@ -252,6 +252,11 @@ class _PrimaryButtonState extends State<PrimaryButton> {
           curve: AppTokens.curveEnter,
           width: widget.expand ? double.infinity : null,
           constraints: const BoxConstraints(minHeight: 48),
+          transform: Matrix4.translationValues(
+            _pressed ? 2 : 0,
+            _pressed ? 2 : 0,
+            0,
+          ),
           padding: const EdgeInsets.symmetric(
             horizontal: AppTokens.space16,
             vertical: AppTokens.space12,

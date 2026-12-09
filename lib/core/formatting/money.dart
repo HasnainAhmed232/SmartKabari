@@ -9,4 +9,7 @@ abstract final class Money {
         .replaceAllMapped(RegExp(r'(?=(\d{3})+(?!\d))'), (_) => ',');
     return '${sign}Rs $grouped${fraction == 0 ? '' : '.${fraction.toString().padLeft(2, '0')}'}';
   }
+
+  /// Same grouping as [format] without the `Rs ` prefix, for inputs.
+  static String formatPlain(int paisa) => format(paisa).replaceFirst('Rs ', '');
 }

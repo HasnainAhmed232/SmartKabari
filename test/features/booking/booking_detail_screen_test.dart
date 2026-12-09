@@ -20,7 +20,7 @@ Booking _booking(BookingStatus status) => Booking(
       area: 'G-11',
       city: 'Islamabad',
       pickupDate: DateTime(2026, 12, 6),
-      slot: 'morning',
+      slot: PickupSlot.morning,
       estimatedTotalPaisa: 115800,
       finalTotalPaisa: status == BookingStatus.completed ? 115800 : null,
       collectorId: status == BookingStatus.requested ? null : 'collector-1',

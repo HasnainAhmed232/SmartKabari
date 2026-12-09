@@ -27,8 +27,9 @@ class Booking {
       this.collectorPhone,
       this.customerName,
       this.customerPhone});
-  final String id, slipNo, addressLine, area, city, slot;
+  final String id, slipNo, addressLine, area, city;
   final BookingStatus status;
+  final PickupSlot slot;
   final DateTime pickupDate;
   final int estimatedTotalPaisa;
   final int? finalTotalPaisa;
@@ -64,7 +65,7 @@ class Booking {
         area: m['area'] as String,
         city: m['city'] as String,
         pickupDate: DateTime.parse(m['pickup_date'] as String),
-        slot: m['slot'] as String,
+        slot: PickupSlot.fromWire(m['slot'] as String),
         estimatedTotalPaisa: (m['estimated_total_paisa'] as num).toInt(),
         customerId: m['customer_id'] as String?,
         collectorId: m['collector_id'] as String?,

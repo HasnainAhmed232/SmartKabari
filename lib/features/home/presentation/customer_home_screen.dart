@@ -6,6 +6,9 @@ import '../../../core/di/providers.dart';
 import '../../../core/error/app_failure.dart';
 import '../../../core/formatting/dates.dart';
 import '../../../core/router/routes.dart';
+import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_tokens.dart';
+import '../../../core/theme/app_typography.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../../domain/models/booking.dart';
 import '../../../domain/models/material.dart';
@@ -124,74 +127,77 @@ class _PriceStrip extends StatelessWidget {
   final WidgetRef ref;
 
   @override
-  Widget build(BuildContext context) => materials.when(
-        loading: () =>
-            const SizedBox(height: 76, child: LoadingBlock(lines: 1)),
-        error: (error, _) => Container(
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            border: Border.all(color: Theme.of(context).colorScheme.outline),
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: Row(
-            children: [
-              const Icon(Icons.info_outline, size: 20),
-              const SizedBox(width: 8),
-              const Expanded(child: Text("We couldn't load today's rates.")),
-              TextButton(
-                onPressed: () => ref.invalidate(homeMaterialsProvider),
-                child: const Text('Retry'),
-              ),
-            ],
-          ),
-        ),
-        data: (items) {
-          final shown = items.take(4).toList();
-          if (shown.isEmpty) {
-            return const InfoNote(
-              text: 'No reference prices are available yet.',
-              icon: Icons.sell_outlined,
-            );
-          }
-          return SizedBox(
-            height: 84,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              itemCount: shown.length,
-              separatorBuilder: (_, __) => const SizedBox(width: 8),
-              itemBuilder: (context, index) {
-                final material = shown[index];
-                return InkWell(
-                  onTap: () =>
-                      context.push(AppRoutes.materialDetail(material.id)),
-                  child: Container(
-                    width: 136,
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      border: Border.all(
-                          color: Theme.of(context).colorScheme.outline),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(
-                          child: Text(
-                            material.name,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                        PriceTag(pricePerKgPaisa: material.pricePerKgPaisa),
-                      ],
-                    ),
-                  ),
-                );
-              },
+  Widget build(BuildContext context) {
+    final colors =
+        Theme.of(context).extension<KraftColors>() ?? KraftColors.light;
+    return materials.when(
+      loading: () => const SizedBox(height: 76, child: LoadingBlock(lines: 1)),
+      error: (error, _) => Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Expanded(
+            child: InfoNote(
+              text: "We couldn't load today's rates.",
+              icon: Icons.cloud_off,
             ),
+          ),
+          TextButton(
+            onPressed: () => ref.invalidate(homeMaterialsProvider),
+            child: const Text('Retry'),
+          ),
+        ],
+      ),
+      data: (items) {
+        final shown = items.take(4).toList();
+        if (shown.isEmpty) {
+          return const InfoNote(
+            text: 'No reference prices are available yet.',
+            icon: Icons.sell_outlined,
           );
-        },
-      );
+        }
+        return SizedBox(
+          height: 84,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            itemCount: shown.length,
+            separatorBuilder: (_, __) =>
+                const SizedBox(width: AppTokens.space8),
+            itemBuilder: (context, index) {
+              final material = shown[index];
+              return InkWell(
+                onTap: () =>
+                    context.push(AppRoutes.materialDetail(material.id)),
+                borderRadius: BorderRadius.circular(AppTokens.radiusMd),
+                child: Container(
+                  width: 136,
+                  padding: const EdgeInsets.all(AppTokens.space12),
+                  decoration: BoxDecoration(
+                    color: colors.paperRaised,
+                    border: Border.all(color: colors.rule),
+                    borderRadius: BorderRadius.circular(AppTokens.radiusMd),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          material.name,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTypography.body.copyWith(color: colors.ink),
+                        ),
+                      ),
+                      PriceTag(pricePerKgPaisa: material.pricePerKgPaisa),
+                    ],
+                  ),
+                ),
+              );
+            },
+          ),
+        );
+      },
+    );
+  }
 }
 
 class _ActivePickup extends StatelessWidget {
@@ -208,6 +214,8 @@ class _ActivePickup extends StatelessWidget {
           icon: Icons.cloud_off,
         ),
         data: (items) {
+          final colors =
+              Theme.of(context).extension<KraftColors>() ?? KraftColors.light;
           final active = items.where((booking) => booking.isActive).toList();
           if (active.isEmpty) {
             return const InfoNote(
@@ -217,6 +225,7 @@ class _ActivePickup extends StatelessWidget {
           final booking = active.first;
           return InkWell(
             onTap: () => context.push(AppRoutes.pickupDetail(booking.id)),
+            borderRadius: BorderRadius.circular(AppTokens.radiusMd),
             child: WeighSlipCard(
               slipNo: booking.slipNo,
               child: Column(
@@ -227,15 +236,23 @@ class _ActivePickup extends StatelessWidget {
                       StampChip(status: booking.status, compact: true),
                       const Spacer(),
                       Text(
-                          Dates.formatPickup(booking.pickupDate, booking.slot)),
+                        Dates.formatPickup(booking.pickupDate, booking.slot),
+                        style: AppTypography.caption
+                            .copyWith(color: colors.inkSoft),
+                      ),
                     ],
                   ),
-                  const SizedBox(height: 8),
-                  Text('${booking.items.length} materials · ${booking.area}'),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: AppTokens.space8),
+                  Text(
+                    '${booking.items.length} materials · ${booking.area}',
+                    style: AppTypography.body.copyWith(color: colors.inkSoft),
+                  ),
+                  const SizedBox(height: AppTokens.space8),
                   Row(
                     children: [
-                      const Text('Estimated'),
+                      Text('Estimated',
+                          style: AppTypography.body
+                              .copyWith(color: colors.inkSoft)),
                       const Spacer(),
                       MoneyText(
                         paisa: booking.estimatedTotalPaisa,

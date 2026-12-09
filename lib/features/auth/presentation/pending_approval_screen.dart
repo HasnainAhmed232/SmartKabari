@@ -9,7 +9,7 @@ class PendingApprovalScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final email = ref.watch(authSessionProvider).valueOrNull?.email;
+    final email = ref.watch(authRepositoryProvider).currentEmail;
     return PaperScaffold(
       child: Center(
         child: Column(

@@ -25,7 +25,7 @@ class SupabaseCustomerBookingRepository implements CustomerBookingRepository {
         'p_area': input.area,
         'p_city': input.city,
         'p_pickup_date': DateFormat('yyyy-MM-dd').format(input.pickupDate),
-        'p_slot': input.slot,
+        'p_slot': input.slot.wire,
         'p_notes': input.notes,
         'p_items': input.items.map((e) => e.toMap()).toList()
       })) as String;

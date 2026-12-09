@@ -6,6 +6,9 @@ import '../../../core/error/app_failure.dart';
 import '../../../core/formatting/dates.dart';
 import '../../../core/formatting/money.dart';
 import '../../../core/router/routes.dart';
+import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_tokens.dart';
+import '../../../core/theme/app_typography.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../../domain/enums.dart';
 import '../../../domain/models/booking.dart';
@@ -165,27 +168,42 @@ class _SlipHeader extends StatelessWidget {
   final Booking booking;
 
   @override
-  Widget build(BuildContext context) => Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            booking.slipNo,
-            style: Theme.of(context).textTheme.headlineSmall,
-          ),
-          const SizedBox(height: 8),
-          Row(
-            children: [
-              StampChip(status: booking.status),
-              const Spacer(),
-              Text(Dates.formatPickup(booking.pickupDate, booking.slot)),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Text(booking.addressLine),
-          Text('${booking.area}, ${booking.city}',
-              style: Theme.of(context).textTheme.bodySmall),
-        ],
-      );
+  Widget build(BuildContext context) {
+    final colors =
+        Theme.of(context).extension<KraftColors>() ?? KraftColors.light;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          booking.slipNo,
+          style: AppTypography.h2.copyWith(color: colors.ink),
+        ),
+        const SizedBox(height: AppTokens.space8),
+        Row(
+          children: [
+            StampChip(status: booking.status),
+            const Spacer(),
+            Flexible(
+              child: Text(
+                Dates.formatPickup(booking.pickupDate, booking.slot),
+                textAlign: TextAlign.right,
+                style: AppTypography.caption.copyWith(color: colors.inkSoft),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: AppTokens.space12),
+        Text(
+          booking.addressLine,
+          style: AppTypography.bodyStrong.copyWith(color: colors.ink),
+        ),
+        Text(
+          '${booking.area}, ${booking.city}',
+          style: AppTypography.caption.copyWith(color: colors.inkSoft),
+        ),
+      ],
+    );
+  }
 }
 
 class _CounterpartCard extends StatelessWidget {
@@ -193,23 +211,32 @@ class _CounterpartCard extends StatelessWidget {
   final Booking booking;
 
   @override
-  Widget build(BuildContext context) => Card(
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('Your kabariwala',
-                  style: Theme.of(context).textTheme.titleMedium),
-              const SizedBox(height: 4),
-              LedgerRow(
-                label: 'Name',
-                value: booking.collectorName ?? 'Assigned',
-              ),
-              if (booking.collectorPhone != null)
-                LedgerRow(label: 'Phone', value: booking.collectorPhone!),
-            ],
+  Widget build(BuildContext context) {
+    final colors =
+        Theme.of(context).extension<KraftColors>() ?? KraftColors.light;
+    return Container(
+      padding: const EdgeInsets.all(AppTokens.space12),
+      decoration: BoxDecoration(
+        color: colors.paperRaised,
+        border: Border.all(color: colors.rule),
+        borderRadius: BorderRadius.circular(AppTokens.radiusMd),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Your kabariwala',
+            style: AppTypography.title.copyWith(color: colors.ink),
           ),
-        ),
-      );
+          const SizedBox(height: AppTokens.space8),
+          LedgerRow(
+            label: 'Name',
+            value: booking.collectorName ?? 'Assigned',
+          ),
+          if (booking.collectorPhone != null)
+            LedgerRow(label: 'Phone', value: booking.collectorPhone!),
+        ],
+      ),
+    );
+  }
 }

@@ -1,3 +1,4 @@
+import '../enums.dart';
 import 'booking_item_input.dart';
 
 class CreateBookingInput {
@@ -9,7 +10,8 @@ class CreateBookingInput {
       required this.slot,
       required this.items,
       this.notes});
-  final String addressLine, area, city, slot;
+  final String addressLine, area, city;
+  final PickupSlot slot;
   final DateTime pickupDate;
   final String? notes;
   final List<BookingItemInput> items;

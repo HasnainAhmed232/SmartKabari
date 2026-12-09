@@ -13,7 +13,7 @@ class ItemLedger extends StatelessWidget {
         children: [
           for (var index = 0; index < items.length; index++) ...[
             _ItemRow(item: items[index]),
-            if (index < items.length - 1) const Divider(height: 1),
+            if (index < items.length - 1) const PerforatedDivider(),
           ],
         ],
       );

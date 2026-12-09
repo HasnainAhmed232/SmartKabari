@@ -51,7 +51,7 @@ Booking _booking({BookingStatus status = BookingStatus.requested}) => Booking(
       area: 'G-11',
       city: 'Islamabad',
       pickupDate: DateTime(2026, 12, 11),
-      slot: 'morning',
+      slot: PickupSlot.morning,
       estimatedTotalPaisa: 115800,
       items: const [
         BookingItem(

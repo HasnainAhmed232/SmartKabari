@@ -9,6 +9,45 @@ enum UserRole {
       };
 }
 
+enum PickupSlot {
+  morning,
+  afternoon,
+  evening;
+
+  String get wire => switch (this) {
+        morning => 'morning',
+        afternoon => 'afternoon',
+        evening => 'evening',
+      };
+
+  String get label => switch (this) {
+        morning => 'Morning · 9 am – 12 pm',
+        afternoon => 'Afternoon · 12 pm – 3 pm',
+        evening => 'Evening · 3 pm – 6 pm',
+      };
+
+  /// The short label used in date lines, e.g. `Morning`.
+  String get shortLabel => switch (this) {
+        morning => 'Morning',
+        afternoon => 'Afternoon',
+        evening => 'Evening',
+      };
+
+  static PickupSlot fromWire(String value) => switch (value) {
+        'morning' => morning,
+        'afternoon' => afternoon,
+        'evening' => evening,
+        _ => throw FormatException('Unknown pickup slot: $value')
+      };
+
+  static PickupSlot? tryFromWire(String value) {
+    for (final slot in values) {
+      if (slot.wire == value) return slot;
+    }
+    return null;
+  }
+}
+
 enum AccountStatus {
   pending,
   active,

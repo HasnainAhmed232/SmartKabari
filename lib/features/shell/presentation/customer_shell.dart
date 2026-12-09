@@ -8,24 +8,21 @@ class CustomerShell extends StatelessWidget {
   final StatefulNavigationShell navigationShell;
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-        body: navigationShell,
-        bottomNavigationBar: SafeArea(
-          top: false,
-          child: LedgerTabBar(
-            index: navigationShell.currentIndex,
-            items: const [
-              LedgerTabItem(label: 'Home', icon: Icons.home_outlined),
-              LedgerTabItem(label: 'Rates', icon: Icons.sell_outlined),
-              LedgerTabItem(
-                  label: 'Pickups', icon: Icons.receipt_long_outlined),
-              LedgerTabItem(label: 'Profile', icon: Icons.person_outline),
-            ],
-            onTap: (index) => navigationShell.goBranch(
-              index,
-              initialLocation: index == navigationShell.currentIndex,
-            ),
+  Widget build(BuildContext context) => PaperScaffold(
+        padding: EdgeInsets.zero,
+        bottomBar: LedgerTabBar(
+          index: navigationShell.currentIndex,
+          items: const [
+            LedgerTabItem(label: 'Home', icon: Icons.home_outlined),
+            LedgerTabItem(label: 'Rates', icon: Icons.sell_outlined),
+            LedgerTabItem(label: 'Pickups', icon: Icons.receipt_long_outlined),
+            LedgerTabItem(label: 'Profile', icon: Icons.person_outline),
+          ],
+          onTap: (index) => navigationShell.goBranch(
+            index,
+            initialLocation: index == navigationShell.currentIndex,
           ),
         ),
+        child: navigationShell,
       );
 }

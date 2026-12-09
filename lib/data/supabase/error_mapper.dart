@@ -12,10 +12,7 @@ AppFailure mapError(Object error) {
     return AppFailure(code: code, message: _message(code), isRetryable: false);
   }
   if (error is AuthException) {
-    return AppFailure(
-        code: 'AUTH',
-        message: _message(error.statusCode ?? 'AUTH'),
-        isRetryable: false);
+    return mapAuthError(error);
   }
   if (error is SocketException || error is TimeoutException) {
     return const AppFailure(
@@ -25,6 +22,36 @@ AppFailure mapError(Object error) {
   }
   return const AppFailure(
       code: 'UNKNOWN', message: 'Something went wrong.', isRetryable: true);
+}
+
+/// Auth-specific messages for the sign-in and sign-up forms.
+AppFailure mapAuthError(Object error) {
+  if (error is AppFailure) return error;
+  if (error is AuthException) {
+    final code = error.code ?? 'AUTH';
+    final message = switch (code) {
+      'invalid_credentials' => 'Email or password is incorrect.',
+      'user_already_exists' ||
+      'email_exists' =>
+        'An account with this email already exists.',
+      'weak_password' => 'Choose a stronger password (at least 8 characters).',
+      'email_not_confirmed' => 'Confirm your email, then sign in.',
+      _ => 'We could not sign you in. Please try again.',
+    };
+    return AppFailure(code: code, message: message, isRetryable: false);
+  }
+  if (error is SocketException || error is TimeoutException) {
+    return const AppFailure(
+      code: 'NETWORK',
+      message: 'Check your connection and try again.',
+      isRetryable: true,
+    );
+  }
+  return const AppFailure(
+    code: 'UNKNOWN',
+    message: 'Something went wrong. Please retry.',
+    isRetryable: true,
+  );
 }
 
 String _message(String code) => switch (code) {

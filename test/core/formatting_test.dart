@@ -20,6 +20,8 @@ void main() {
     test('keeps cents and negative signs', () {
       expect(Money.format(101), 'Rs 1.01');
       expect(Money.format(-124050), '-Rs 1,240.50');
+      expect(Money.formatPlain(124050), '1,240.50');
+      expect(Money.formatPlain(0), '0');
     });
   });
 
@@ -87,7 +89,7 @@ void main() {
   group('Dates and slots', () {
     test('formats pickup with the middle dot separator', () {
       expect(
-        Dates.formatPickup(DateTime(2026, 12, 6), 'morning'),
+        Dates.formatPickup(DateTime(2026, 12, 6), PickupSlot.morning),
         'Sun 6 Dec · Morning',
       );
       expect(Slots.labelFor('afternoon'), 'Afternoon');
@@ -95,8 +97,9 @@ void main() {
     });
 
     test('maps wire values to labels', () {
-      expect(PickupSlot.fromWire('evening')?.label, 'Evening · 3 pm – 6 pm');
-      expect(PickupSlot.fromWire('night'), isNull);
+      expect(PickupSlot.fromWire('evening').label, 'Evening · 3 pm – 6 pm');
+      expect(PickupSlot.tryFromWire('night'), isNull);
+      expect(() => PickupSlot.fromWire('night'), throwsFormatException);
     });
   });
 }

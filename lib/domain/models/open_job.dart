@@ -1,3 +1,5 @@
+import '../enums.dart';
+
 class OpenJob {
   const OpenJob(
       {required this.id,
@@ -9,7 +11,8 @@ class OpenJob {
       required this.itemCount,
       required this.totalGrams,
       required this.estimatedTotalPaisa});
-  final String id, slipNo, area, city, slot;
+  final String id, slipNo, area, city;
+  final PickupSlot slot;
   final DateTime pickupDate;
   final int itemCount, totalGrams, estimatedTotalPaisa;
   factory OpenJob.fromMap(Map<String, dynamic> m) => OpenJob(
@@ -18,7 +21,7 @@ class OpenJob {
       area: m['area'] as String,
       city: m['city'] as String,
       pickupDate: DateTime.parse(m['pickup_date'] as String),
-      slot: m['slot'] as String,
+      slot: PickupSlot.fromWire(m['slot'] as String),
       itemCount: (m['item_count'] as num).toInt(),
       totalGrams: (m['total_grams'] as num).toInt(),
       estimatedTotalPaisa: (m['estimated_total_paisa'] as num).toInt());

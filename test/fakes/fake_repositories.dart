@@ -7,10 +7,64 @@ import 'package:smartkabari/domain/models/material.dart';
 import 'package:smartkabari/domain/models/open_job.dart';
 import 'package:smartkabari/domain/models/profile.dart';
 import 'package:smartkabari/domain/models/receipt.dart';
+import 'package:smartkabari/domain/repositories/auth_repository.dart';
 import 'package:smartkabari/domain/repositories/catalog_repository.dart';
 import 'package:smartkabari/domain/repositories/collector_repository.dart';
 import 'package:smartkabari/domain/repositories/customer_booking_repository.dart';
 import 'package:smartkabari/domain/repositories/profile_repository.dart';
+
+class FakeAuthRepository implements AuthRepository {
+  FakeAuthRepository({this.userId, this.signUpHasSession = true});
+  String? userId;
+  bool signUpHasSession;
+  AppFailure? failure;
+  final calls = <String>[];
+  final _changes = StreamController<String?>.broadcast();
+
+  void _fail() {
+    if (failure != null) throw failure!;
+  }
+
+  void emitUser(String? value) {
+    userId = value;
+    _changes.add(value);
+  }
+
+  @override
+  String? get currentUserId => userId;
+
+  @override
+  String? get currentEmail => 'ayesha@example.com';
+
+  @override
+  Stream<String?> get userIdChanges => _changes.stream;
+
+  @override
+  Future<void> signIn({required String email, required String password}) async {
+    calls.add('signIn:$email');
+    _fail();
+    emitUser('user-1');
+  }
+
+  @override
+  Future<bool> signUp({
+    required String email,
+    required String password,
+    required Map<String, dynamic> metadata,
+  }) async {
+    calls.add('signUp:$email');
+    _fail();
+    if (signUpHasSession) emitUser('user-1');
+    return signUpHasSession;
+  }
+
+  @override
+  Future<void> signOut() async {
+    calls.add('signOut');
+    _fail();
+    emitUser(null);
+  }
+}
 
 class FakeCatalogRepository implements CatalogRepository {
   FakeCatalogRepository({this.materials = const []});
