@@ -27,6 +27,13 @@ AppFailure mapError(Object error) {
 /// Auth-specific messages for the sign-in and sign-up forms.
 AppFailure mapAuthError(Object error) {
   if (error is AppFailure) return error;
+  if (error is AuthRetryableFetchException) {
+    return const AppFailure(
+      code: 'NETWORK',
+      message: 'Check your connection and try again.',
+      isRetryable: true,
+    );
+  }
   if (error is AuthException) {
     final code = error.code ?? 'AUTH';
     final message = switch (code) {

@@ -50,6 +50,14 @@ void main() {
 
       final timeout = mapAuthError(TimeoutException('slow'));
       expect(timeout.code, 'NETWORK');
+
+      // supabase_flutter wraps DNS/TLS failures in this AuthException subclass.
+      final fetch = mapAuthError(AuthRetryableFetchException(
+        message: 'ClientException with SocketException: Failed host lookup',
+      ));
+      expect(fetch.code, 'NETWORK');
+      expect(fetch.isRetryable, isTrue);
+      expect(fetch.message, 'Check your connection and try again.');
     });
 
     test('falls back to a safe unknown failure', () {
