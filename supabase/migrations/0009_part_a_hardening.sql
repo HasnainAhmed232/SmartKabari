@@ -146,7 +146,7 @@ begin
 
   for v_item in select * from jsonb_array_elements(p_items) loop
     if (v_item->>'material_id') is null
-       or (v_item->>'material_id') !~ '^[0-9a-fA-F-]{36}$'
+       or (v_item->>'material_id') !~ '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$'
        or (v_item->>'grams') is null
        or (v_item->>'grams') !~ '^[0-9]+$' then
       raise exception 'INVALID_QUANTITY' using errcode = 'P0001';
@@ -240,7 +240,8 @@ begin
   end if;
 
   select collector_id, status into v_collector, v_status
-  from public.bookings where id = p_booking_id;
+  from public.bookings where id = p_booking_id
+  for update;
   if v_collector is null or v_collector <> v_uid then
     raise exception 'NOT_PARTICIPANT' using errcode = 'P0001';
   end if;
@@ -297,7 +298,7 @@ begin
   if exists (
     select 1 from jsonb_array_elements(p_items) item
     where item->>'material_id' is null
-       or item->>'material_id' !~ '^[0-9a-fA-F-]{36}$'
+       or item->>'material_id' !~ '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$'
        or item->>'grams' is null
        or item->>'grams' !~ '^[0-9]+$'
   ) then
