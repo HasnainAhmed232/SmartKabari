@@ -2084,6 +2084,9 @@ Never run a "seed" that creates fake auth users or fake bookings for the demo. T
 | 2026-12-05 | "Kraft Ledger" design system                           | Distinctive, feasible in Flutter, fits the product     |
 | 2026-12-05 | Email confirmation off for the demo                    | No SMTP on free tier; documented trade-off             |
 | 2026-12-05 | Riverpod without codegen + go_router                   | Testable, explicit, low merge surface                  |
+| 2026-12-10 | Material icons replace `phosphor_flutter` 2.1.0        | Pinned Phosphor no longer compiles on Flutter 3.50 (`IconData` is final) |
+| 2026-12-10 | Seed follows Part A Step 7 prices and e-waste          | Part A owner checklist is authoritative over §6.12 for demo data |
+| 2026-12-10 | Live project keeps email confirmation on for now       | Dashboard access unavailable; the three demo users are pre-confirmed and the app shows the confirmation message |
 
 New decisions are appended here by Sajid with date, decision and reason.
 
