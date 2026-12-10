@@ -43,12 +43,12 @@ where n.nspname = 'public' and c.relname = 'material_current_prices';
 
 -- 6. Seed sanity. Expectation: 8 active materials, each with a current price.
 select count(*) filter (where m.is_active) as active_materials,
-       count(distinct p.material_id) as priced_materials
+       count(distinct p.id) as priced_materials
 from public.materials m
-left join public.material_current_prices p on p.material_id = m.id;
+left join public.material_current_prices p on p.id = m.id;
 
 -- 7. Price range guard. Expectation: no rows outside the allowed range.
-select material_id, price_per_kg_paisa
+select id, price_per_kg_paisa
 from public.material_current_prices
 where price_per_kg_paisa not between 100 and 100000000;
 
