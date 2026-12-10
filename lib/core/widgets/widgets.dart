@@ -1131,7 +1131,7 @@ class SlotPicker extends StatelessWidget {
             style: AppTypography.label.copyWith(color: colors.inkSoft)),
         const SizedBox(height: AppTokens.space4),
         SizedBox(
-          height: 48,
+          height: MediaQuery.textScalerOf(context).scale(48),
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             itemCount: dates.length,
