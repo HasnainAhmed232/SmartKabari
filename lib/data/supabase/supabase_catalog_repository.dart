@@ -17,7 +17,7 @@ class SupabaseCatalogRepository implements CatalogRepository {
       final rows = await _client
           .from('material_current_prices')
           .select(_select)
-          .order('sort_order');
+          .order('sort_order', ascending: true);
       return asMaps(rows).map(Material.fromMap).toList();
     } catch (e) {
       throw mapError(e);

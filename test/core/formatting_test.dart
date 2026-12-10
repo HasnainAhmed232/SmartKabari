@@ -15,6 +15,10 @@ void main() {
       expect(Money.format(115800), 'Rs 1,158');
       expect(Money.format(3750), 'Rs 37.50');
       expect(Money.format(100000000), 'Rs 1,000,000');
+      // Exactly three rupee digits must not gain a leading comma.
+      expect(Money.format(15000), 'Rs 150');
+      expect(Money.format(99900), 'Rs 999');
+      expect(Money.format(100000), 'Rs 1,000');
     });
 
     test('keeps cents and negative signs', () {

@@ -6,7 +6,7 @@ abstract final class Money {
     final fraction = value % 100;
     final grouped = rupees
         .toString()
-        .replaceAllMapped(RegExp(r'(?=(\d{3})+(?!\d))'), (_) => ',');
+        .replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (_) => ',');
     return '${sign}Rs $grouped${fraction == 0 ? '' : '.${fraction.toString().padLeft(2, '0')}'}';
   }
 
