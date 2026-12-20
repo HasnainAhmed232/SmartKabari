@@ -1,9 +1,162 @@
-import 'package:flutter/widgets.dart';
-import '../../shared/presentation/placeholder_screen.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
-class ReceiptScreen extends StatelessWidget {
+import '../../../core/di/providers.dart';
+import '../../../core/error/app_failure.dart';
+import '../../../core/router/routes.dart';
+import '../../../core/theme/app_tokens.dart';
+import '../../../core/widgets/widgets.dart';
+import '../../../domain/models/booking.dart';
+import '../../../domain/models/receipt.dart';
+import '../../../domain/repositories/customer_booking_repository.dart';
+
+class ReceiptBundle {
+  const ReceiptBundle({required this.booking, required this.receipt});
+
+  final Booking booking;
+  final Receipt receipt;
+}
+
+/// Thrown when the booking has no stored receipt yet.
+class ReceiptNotAvailable implements Exception {
+  const ReceiptNotAvailable();
+}
+
+Future<Receipt> _fetchReceipt(
+  CustomerBookingRepository repository,
+  String bookingId,
+) async {
+  try {
+    return await repository.fetchReceipt(bookingId);
+  } on ReceiptNotAvailable {
+    rethrow;
+  } on AppFailure catch (failure) {
+    if (!failure.isRetryable &&
+        (failure.code == 'JSON' ||
+            failure.code == 'Cannot' ||
+            failure.code == 'PGRST116' ||
+            failure.code == 'NO_ROWS' ||
+            failure.code == 'RECEIPT_NOT_FOUND')) {
+      throw const ReceiptNotAvailable();
+    }
+    rethrow;
+  } on StateError {
+    throw const ReceiptNotAvailable();
+  } on TypeError {
+    throw const ReceiptNotAvailable();
+  }
+}
+
+final receiptBundleProvider =
+    FutureProvider.autoDispose.family<ReceiptBundle, String>((ref, id) async {
+  final repository = ref.watch(customerBookingRepositoryProvider);
+  try {
+    final results = await Future.wait<Object>([
+      repository.fetchBooking(id),
+      _fetchReceipt(repository, id),
+    ]);
+    return ReceiptBundle(
+      booking: results[0] as Booking,
+      receipt: results[1] as Receipt,
+    );
+  } on ReceiptNotAvailable {
+    throw const ReceiptNotAvailable();
+  } on StateError {
+    throw const ReceiptNotAvailable();
+  } on TypeError {
+    throw const ReceiptNotAvailable();
+  }
+});
+
+/// Keeps the shared [ReceiptCard] readable at large text scales.
+///
+/// The shared card uses fixed `LedgerRow` rows that cannot wrap, so at 200%
+/// text scale it overflows a phone width. Widening the card and allowing
+/// horizontal scrolling avoids clipping without changing the shared widget.
+class _AdaptiveReceiptCard extends StatelessWidget {
+  const _AdaptiveReceiptCard({required this.receipt, required this.booking});
+
+  final Receipt receipt;
+  final Booking booking;
+
+  @override
+  Widget build(BuildContext context) {
+    final scale = MediaQuery.textScalerOf(context).scale(1);
+    if (scale <= 1) {
+      return ReceiptCard(receipt: receipt, booking: booking);
+    }
+    return LayoutBuilder(
+      builder: (context, constraints) => SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: SizedBox(
+          width: constraints.maxWidth * scale,
+          child: ReceiptCard(receipt: receipt, booking: booking),
+        ),
+      ),
+    );
+  }
+}
+
+class ReceiptScreen extends ConsumerWidget {
   const ReceiptScreen({super.key, required this.bookingId});
   final String bookingId;
+
+  void _done(BuildContext context) {
+    if (context.canPop()) {
+      context.pop();
+    } else {
+      context.go(AppRoutes.pickups);
+    }
+  }
+
   @override
-  Widget build(BuildContext c) => const PlaceholderScreen(title: 'Receipt');
+  Widget build(BuildContext context, WidgetRef ref) {
+    final receipt = ref.watch(receiptBundleProvider(bookingId));
+
+    return PaperScaffold(
+      appBar: AppBar(title: const Text('Receipt')),
+      child: receipt.when(
+        loading: () => const LoadingBlock(lines: 6),
+        error: (error, _) {
+          if (error is ReceiptNotAvailable) {
+            return const EmptyState(
+              icon: Icons.receipt_long_outlined,
+              title: 'Receipt not available yet',
+              message:
+                  'This receipt appears here after the pickup is completed and cash payment is confirmed.',
+            );
+          }
+          return ErrorState(
+            failure: error is AppFailure
+                ? error
+                : const AppFailure(
+                    code: 'RECEIPT',
+                    message: 'We could not load this receipt.',
+                    isRetryable: true,
+                  ),
+            onRetry: () => ref.invalidate(receiptBundleProvider(bookingId)),
+          );
+        },
+        data: (bundle) => ListView(
+          padding: const EdgeInsets.only(bottom: AppTokens.space24),
+          children: [
+            _AdaptiveReceiptCard(
+              receipt: bundle.receipt,
+              booking: bundle.booking,
+            ),
+            const SizedBox(height: 16),
+            const InfoNote(
+              text: 'Price locked at booking. Payment was cash on pickup.',
+            ),
+            const SizedBox(height: 24),
+            SecondaryButton(
+              label: 'Done',
+              onPressed: () => _done(context),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
